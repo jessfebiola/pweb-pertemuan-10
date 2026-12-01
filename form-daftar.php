@@ -1,114 +1,62 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulir Pendaftaran | SMK Coding</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <title>Formulir Pendaftaran Siswa Baru | SMK Coding</title>
 </head>
 
 <body>
+    <header>
+        <h3>Formulir Pendaftaran Siswa Baru</h3>
+    </header>
 
-    <nav class="navbar">
-        <div class="container nav-content">
-            <div class="logo">SMK <span>CODING.</span></div>
+    <form action="proses-pendaftaran.php" method="POST">
 
-            <ul class="nav-links">
-                <li><a href="index.php">Beranda</a></li>
-                <li><a href="index.php#informasi">Informasi</a></li>
-                <li><a href="form-daftar.php">Pendaftaran</a></li>
-            </ul>
-        </div>
-    </nav>
+        <fieldset>
 
-    <section class="form-section">
-        <div class="form-container">
+        <p>
+            <label for="nama">Nama:</label>
+            <input type="text" name="nama" placeholder="nama lengkap" />
+        </p>
 
-            <div class="form-heading">
-                <span class="form-label">PPDB ONLINE SMK CODING</span>
-                <h1>Formulir Pendaftaran</h1>
-                <p>Lengkapi data diri berikut untuk melakukan pendaftaran siswa baru.</p>
-            </div>
+        <p>
+            <label for="alamat">Alamat:</label>
+            <textarea name="alamat"></textarea>
+        </p>
 
-            <form action="proses-pendaftaran.php" method="POST">
+        <p>
+            <label for="jenis_kelamin">Jenis Kelamin:</label>
+            <label>
+                <input type="radio" name="jenis_kelamin" value="laki-laki"> Laki-laki
+            </label>
+            <label>
+                <input type="radio" name="jenis_kelamin" value="perempuan"> Perempuan
+            </label>
+        </p>
 
-                <div class="form-group">
-                    <label for="nama">Nama Lengkap</label>
-                    <input
-                        type="text"
-                        id="nama"
-                        name="nama"
-                        placeholder="Masukkan nama lengkap"
-                        required
-                    >
-                </div>
+        <p>
+            <label for="agama">Agama:</label>
+            <select name="agama">
+                <option>Islam</option>
+                <option>Kristen</option>
+                <option>Hindu</option>
+                <option>Budha</option>
+                <option>Atheis</option>
+            </select>
+        </p>
 
-                <div class="form-group">
-                    <label for="alamat">Alamat</label>
-                    <textarea
-                        id="alamat"
-                        name="alamat"
-                        placeholder="Masukkan alamat lengkap"
-                        rows="4"
-                        required
-                    ></textarea>
-                </div>
+        <p>
+            <label for="sekolah_asal">Sekolah Asal:</label>
+            <input type="text" name="sekolah_asal" placeholder="nama sekolah" />
+        </p>
 
-                <div class="form-group">
-                    <label>Jenis Kelamin</label>
+        <p>
+            <input type="submit" value="Daftar" name="daftar" />
+        </p>
 
-                    <div class="radio-group">
-                        <label>
-                            <input type="radio" name="jenis_kelamin" value="laki-laki" required>
-                            Laki-laki
-                        </label>
+        </fieldset>
 
-                        <label>
-                            <input type="radio" name="jenis_kelamin" value="perempuan">
-                            Perempuan
-                        </label>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="agama">Agama</label>
-                    <select id="agama" name="agama" required>
-                        <option value="">-- Pilih Agama --</option>
-                        <option value="Islam">Islam</option>
-                        <option value="Kristen">Kristen</option>
-                        <option value="Hindu">Hindu</option>
-                        <option value="Budha">Budha</option>
-                        <option value="Atheis">Atheis</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="sekolah_asal">Sekolah Asal</label>
-                    <input
-                        type="text"
-                        id="sekolah_asal"
-                        name="sekolah_asal"
-                        placeholder="Masukkan nama sekolah asal"
-                        required
-                    >
-                </div>
-
-                <div class="form-actions">
-                    <a href="index.php" class="btn-back">Kembali</a>
-                    <button type="submit" name="daftar" class="btn-submit">
-                        Daftar Sekarang →
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
-    </section>
-
-    <footer class="footer">
-        <p>&copy; 2026 SMK Coding. Pendaftaran Siswa Baru.</p>
-    </footer>
+    </form>
 
 </body>
 </html>

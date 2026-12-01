@@ -1,101 +1,63 @@
 
-<?php
-include("config.php");
-
-$sql = "SELECT id, nama FROM calon_siswa ORDER BY id DESC";
-$query = mysqli_query($db, $sql);
-$total = mysqli_num_rows($query);
-?>
+<?php include("config.php"); ?>
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pendaftar | SMK Coding</title>
-<link rel="stylesheet" href="assets/css/style.css?v=2"></head>
+    <title>Pendaftaran Siswa Baru | SMK Coding</title>
+</head>
+
 <body>
+    <header>
+        <h3>Siswa yang sudah mendaftar</h3>
+    </header>
 
-    <nav class="navbar">
-        <div class="container nav-content">
-            <div class="logo">SMK <span>CODING.</span></div>
-
-            <ul class="nav-links">
-                <li><a href="index.php">Beranda</a></li>
-                <li><a href="index.php#informasi">Informasi</a></li>
-                <li><a href="form-daftar.php">Pendaftaran</a></li>
-                <li><a href="list-siswa.php">Data Pendaftar</a></li>
-                <li><a href="login.php" class="nav-login">Login Admin</a></li>
-            </ul>
-        </div>
+    <nav>
+        <a href="form-daftar.php">[+] Tambah Baru</a>
     </nav>
 
-    <section class="public-list-section">
-        <div class="container">
+    <br>
 
-            <div class="public-list-heading">
-                <span class="form-label">PPDB ONLINE SMK CODING</span>
-                <h1>Data Pendaftar</h1>
-                <p>Daftar calon siswa yang telah melakukan pendaftaran di SMK Coding.</p>
-            </div>
+    <table border="1">
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Alamat</th>
+            <th>Jenis Kelamin</th>
+            <th>Agama</th>
+            <th>Sekolah Asal</th>
+            <th>Tindakan</th>
+        </tr>
+    </thead>
+    <tbody>
 
-            <div class="public-list-card">
+        <?php
+        $sql = "SELECT * FROM calon_siswa";
+        $query = mysqli_query($db, $sql);
 
-                <div class="public-list-info">
-                    <div>
-                        <h2>Siswa yang Sudah Mendaftar</h2>
-                        <p>Daftar nama calon siswa</p>
-                    </div>
+        while($siswa = mysqli_fetch_array($query)){
+            echo "<tr>";
+            echo "<td>".$siswa['id']."</td>";
+            echo "<td>".$siswa['nama']."</td>";
+            echo "<td>".$siswa['alamat']."</td>";
+            echo "<td>".$siswa['jenis_kelamin']."</td>";
+            echo "<td>".$siswa['agama']."</td>";
+            echo "<td>".$siswa['sekolah_asal']."</td>";
 
-                    <span class="public-list-count">
-                        <?php echo $total; ?> Pendaftar
-                    </span>
-                </div>
+            echo "<td>";
+            echo "<a href='form-edit.php?id=".$siswa['id']."'>Edit</a> | ";
+            echo "<a href='hapus.php?id=".$siswa['id']."'>Hapus</a>";
+            echo "</td>";
 
-                <div class="public-table-wrapper">
-                    <table class="public-table">
-                        <thead>
-                            <tr>
-                                <th>No.</th>
-                                <th>Nama Lengkap</th>
-                            </tr>
-                        </thead>
+            echo "</tr>";
+        }
+        ?>
 
-                        <tbody>
-                            <?php if ($total > 0): ?>
-                                <?php $no = 1; ?>
-                                <?php while ($siswa = mysqli_fetch_assoc($query)): ?>
-                                    <tr>
-                                        <td><?php echo $no++; ?></td>
-                                        <td><?php echo htmlspecialchars($siswa['nama']); ?></td>
-                                    </tr>
-                                <?php endwhile; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="2" class="public-empty">
-                                        Belum ada siswa yang mendaftar.
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
+    </tbody>
+    </table>
 
-            </div>
+    <p>Total: <?php echo mysqli_num_rows($query) ?></p>
 
-            <div class="public-list-action">
-                <p>Belum mendaftar sebagai calon siswa?</p>
-                <a href="form-daftar.php" class="btn btn-primary">
-                    Daftar Sekarang →
-                </a>
-            </div>
-
-        </div>
-    </section>
-
-    <footer class="footer">
-        <p>&copy; 2026 SMK Coding. Pendaftaran Siswa Baru.</p>
-    </footer>
-
-</body>
+    </body>
 </html>
