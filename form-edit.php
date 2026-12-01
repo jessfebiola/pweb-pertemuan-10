@@ -1,86 +1,124 @@
 
 <?php
-
+session_start();
 include("config.php");
 
-// kalau tidak ada id di query string
-if( !isset($_GET['id']) ){
-    header('Location: list-siswa.php');
+// Hanya admin yang boleh mengedit
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+    http_response_code(403);
+    exit("Akses ditolak. Hanya admin yang dapat mengedit data.");
 }
 
-//ambil id dari query string
-$id = $_GET['id'];
-
-// buat query untuk ambil data dari database
-$sql = "SELECT * FROM calon_siswa WHERE id=$id";
-$query = mysqli_query($db, $sql);
-$siswa = mysqli_fetch_assoc($query);
-
-// jika data yang di-edit tidak ditemukan
-if( mysqli_num_rows($query) < 1 ){
-    die("data tidak ditemukan...");
+if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) {
+    header("Location: admin/index.php");
+    exit;
 }
 
+$id = (int) $_GET['id'];
+
+$stmt = mysqli_prepare($db, "SELECT * FROM calon_siswa WHERE id = ?");
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+$siswa = mysqli_fetch_assoc($result);
+
+if (!$siswa) {
+    exit("Data siswa tidak ditemukan.");
+}
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Formulir Edit Siswa | SMK Coding</title>
+    <meta charset="UTF-8">
+    <title>Formulir Edit Siswa</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
-    <header>
-        <h3>Formulir Edit Siswa</h3>
-    </header>
 
-    <form action="proses-edit.php" method="POST">
+<section class="form-section">
+    <div class="form-container">
 
-        <fieldset>
+        <div class="form-heading">
+            <h1>Edit Data Siswa</h1>
+            <p>Perbarui informasi calon siswa.</p>
+        </div>
 
-            <input type="hidden" name="id" value="<?php echo $siswa['id'] ?>" />
+        <form action="proses-edit.php" method="POST">
 
-        <p>
-            <label for="nama">Nama: </label>
-            <input type="text" name="nama" placeholder="nama lengkap" value="<?php echo $siswa['nama'] ?>" />
-        </p>
+            <input type="hidden" name="id"
+                value="<?php echo $siswa['id']; ?>">
 
-        <p>
-            <label for="alamat">Alamat: </label>
-            <textarea name="alamat"><?php echo $siswa['alamat'] ?></textarea>
-        </p>
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="nama"
+                    value="<?php echo htmlspecialchars($siswa['nama']); ?>"
+                    required>
+            </div>
 
-        <p>
-            <label for="jenis_kelamin">Jenis Kelamin: </label>
-            <?php $jk = $siswa['jenis_kelamin']; ?>
-            <label><input type="radio" name="jenis_kelamin" value="laki-laki" <?php echo ($jk == 'laki-laki') ? "checked": "" ?>> Laki-laki</label>
-            <label><input type="radio" name="jenis_kelamin" value="perempuan" <?php echo ($jk == 'perempuan') ? "checked": "" ?>> Perempuan</label>
-        </p>
+            <div class="form-group">
+                <label>Alamat</label>
+                <textarea name="alamat" required><?php
+                    echo htmlspecialchars($siswa['alamat']);
+                ?></textarea>
+            </div>
 
-        <p>
-            <label for="agama">Agama: </label>
-            <?php $agama = $siswa['agama']; ?>
-            <select name="agama">
-                <option <?php echo ($agama == 'Islam') ? "selected": "" ?>>Islam</option>
-                <option <?php echo ($agama == 'Kristen') ? "selected": "" ?>>Kristen</option>
-                <option <?php echo ($agama == 'Hindu') ? "selected": "" ?>>Hindu</option>
-                <option <?php echo ($agama == 'Budha') ? "selected": "" ?>>Budha</option>
-                <option <?php echo ($agama == 'Atheis') ? "selected": "" ?>>Atheis</option>
-            </select>
-        </p>
+            <div class="form-group">
+                <label>Jenis Kelamin</label>
 
-        <p>
-            <label for="sekolah_asal">Sekolah Asal: </label>
-            <input type="text" name="sekolah_asal" placeholder="nama sekolah" value="<?php echo $siswa['sekolah_asal'] ?>" />
-        </p>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="jenis_kelamin"
+                            value="laki-laki"
+                            <?php echo ($siswa['jenis_kelamin'] == 'laki-laki') ? 'checked' : ''; ?>>
+                        Laki-laki
+                    </label>
 
-        <p>
-            <input type="submit" value="Simpan" name="simpan" />
-        </p>
+                    <label>
+                        <input type="radio" name="jenis_kelamin"
+                            value="perempuan"
+                            <?php echo ($siswa['jenis_kelamin'] == 'perempuan') ? 'checked' : ''; ?>>
+                        Perempuan
+                    </label>
+                </div>
+            </div>
 
-        </fieldset>
+            <div class="form-group">
+                <label>Agama</label>
+                <select name="agama" required>
+                    <?php
+                    $daftar_agama = ['Islam', 'Kristen', 'Hindu', 'Budha', 'Atheis'];
 
-    </form>
+                    foreach ($daftar_agama as $agama):
+                    ?>
+                        <option value="<?php echo $agama; ?>"
+                            <?php echo ($siswa['agama'] == $agama) ? 'selected' : ''; ?>>
+                            <?php echo $agama; ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Sekolah Asal</label>
+                <input type="text" name="sekolah_asal"
+                    value="<?php echo htmlspecialchars($siswa['sekolah_asal']); ?>"
+                    required>
+            </div>
+
+            <div class="form-actions">
+                <a href="admin/index.php" class="btn-back">Kembali</a>
+                <button type="submit" name="simpan" class="btn-submit">
+                    Simpan Perubahan
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</section>
 
 </body>
 </html>
